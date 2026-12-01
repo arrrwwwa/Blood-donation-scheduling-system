@@ -12,9 +12,14 @@ class DonorController extends Controller {
         }
         $this->donorId = (int) $_SESSION['user_id']; // takes user_id and stores it in donorId to be used in other methods
     }
-    public function index(){
-        //toka's part
-    }
+   public function index() {
+    $this->view('donor/index', [
+        'reservations' => $this->model('Reservation')->forDonor($this->donorId), //reservation_no and center_name and type_name and scheduled_date and status
+        'certificates' => $this->model('Certificate')->forDonor($this->donorId), //center_name and file_path and issued_at .
+    ]);}
+
+
+    
     public function book() {
         $this->view('donor/book', [
             'centers' => $this->model('Center')->getAll(), //All donation centers fetched from the Center model.
@@ -49,9 +54,7 @@ class DonorController extends Controller {
         $_SESSION['flash'] = ['type' => '', 'msg' => "Booked! Your reservation number is $no."];
         $this->redirect('/donor');
     }
- public function cancel(){
-    //toka's part
- }
+ 
  // Helpers
     private function flash(string $type, string $msg): void { //helper can only be used in donorcontroller
     //takes a message type ($type) and message text ($msg), and returns nothing (: void)
