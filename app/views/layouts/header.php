@@ -10,7 +10,12 @@ $title = $title ?? 'Blood Donation';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars($title) ?> | LifeDrop</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
+<?php
+$cssPath = (defined('BASE_URL') && BASE_URL !== '')
+    ? rtrim(BASE_URL, '/') . '/css/style.css'
+    : '../css/style.css';
+?>
+<link rel="stylesheet" href="<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>?v=2">
 </head>
 <body>
 <div class="frame">
