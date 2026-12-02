@@ -2,76 +2,85 @@
 
 class User
 {
-    private $db;
+    private PDO $db;
 
     public function __construct()
     {
-        // Use the singleton
         $this->db = Database::getInstance()->getConnection();
     }
 
-
-    /* CREATE USER */
-    public function createUser($name, $age, $email, $role)
+    // Login by username (admin, center) or by email (donor)
+    public function findByLogin(string $login): ?array
     {
-        $sql = "INSERT INTO user (name, age, email, role) 
-                VALUES (:name, :age, :email, :role)";
-
-        $stmt = $this->db->prepare($sql);
-
-        return $stmt->execute([
-            ":name"  => $name,
-            ":age"   => $age,
-            ":email" => $email,
-            ":role" => $role
-        ]);
+        if ($login === '') return null;
+        $stmt = $this->db->prepare(
+            "SELECT id, name, role, password FROM users
+             WHERE username = :a OR email = :b LIMIT 1"
+        );
+        $stmt->execute([':a' => $login, ':b' => $login]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    /* GET ONE USER */
-    public function getUserById($id)
+    // $field: 'username', 'email' or 'national_id'
+    public function exists(string $field, string $value): bool
     {
-        $sql = "SELECT * FROM user WHERE id = :id";
-
+        if ($field === 'national_id') {
+            $sql = "SELECT 1 FROM donors WHERE national_id = :v LIMIT 1";
+        } elseif ($field === 'username' || $field === 'email') {
+            $sql = "SELECT 1 FROM users WHERE $field = :v LIMIT 1"; // $field is checked above
+        } else {
+            return false;
+        }
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([":id" => $id]);
-
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->execute([':v' => $value]);
+        return (bool) $stmt->fetchColumn();
     }
 
-    /* GET ALL USERS */
-    public function getAllUsers()
+    // $data['password'] must already be hashed. The email is also used as the username.
+    public function createDonor(array $data): int
     {
-        $stmt = $this->db->prepare("SELECT * FROM user ORDER BY id DESC");
-        $stmt->execute();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "INSERT INTO users (name, username, email, password, role)
+                 VALUES (:name, :username, :email, :password, 'donor')"
+            );
+            $stmt->execute([
+                ':name'     => $data['name'],
+                ':username' => $data['email'],
+                ':email'    => $data['email'],
+                ':password' => $data['password'],
+            ]);
+            $id = (int) $this->db->lastInsertId();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt = $this->db->prepare(
+                "INSERT INTO donors (user_id, phone, national_id, city_id)
+                 VALUES (:id, :phone, :nid, :city)"
+            );
+            $stmt->execute([
+                ':id'    => $id,
+                ':phone' => $data['phone'],
+                ':nid'   => $data['national_id'],
+                ':city'  => $data['city_id'],
+            ]);
+
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
-    /* UPDATE USER */
-    public function updateUser($id, $name, $age, $email, $role)
+    // Full list of registered donors (admin page)
+    public function getDonors(): array
     {
-        $sql = "UPDATE user 
-                SET name = :name, age = :age, email = :email, role = :role 
-                WHERE id = :id";
-
-        $stmt = $this->db->prepare($sql);
-
-        return $stmt->execute([
-            ":id"    => $id,
-            ":name"  => $name,
-            ":age"   => $age,
-            ":email" => $email,
-            ":role"   => $role
-        ]);
-    }
-
-    /* DELETE USER */
-    public function deleteUser($id)
-    {
-        $sql = "DELETE FROM user WHERE id = :id";
-
-        $stmt = $this->db->prepare($sql);
-
-        return $stmt->execute([":id" => $id]);
+        return $this->db->query(
+            "SELECT u.id, u.name, u.email, d.phone, d.national_id, c.name AS city, d.sessions_done
+            FROM donors d
+            INNER JOIN users u  ON u.id = d.user_id
+            INNER JOIN cities c ON c.id = d.city_id
+            ORDER BY u.name"
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 }

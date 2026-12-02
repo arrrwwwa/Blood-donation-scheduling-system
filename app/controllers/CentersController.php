@@ -1,4 +1,9 @@
 <?php
 class CentersController extends Controller {
-    public function index() { $this->view('public/centers'); }
+    // Public list of all blood bank centers
+    public function index() {
+        $this->view('public/centers', [
+            'centers' => $this->model('BloodCenter')->getAll(),
+        ]);
+    }
 }

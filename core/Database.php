@@ -28,6 +28,7 @@ class Database
             die("Database Connection Failed: " . $e->getMessage());
         }
     }
+    private function __clone() {} //prevents clone $db which would create a second instance and break the Singleton
 
     // Public static getter → always returns same instance
     public static function getInstance()

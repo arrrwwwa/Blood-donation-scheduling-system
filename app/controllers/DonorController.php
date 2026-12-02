@@ -7,7 +7,7 @@ class DonorController extends Controller {
     public function __construct() {
         if (($_SESSION['role'] ?? null) !== 'donor') //"Get $_SESSION['role'] if it exists and is not null; otherwise, evaluate to null."
         {
-            header('Location: ' . BASE_URL . '/login');// If user isn't a donor saved in the database it will return the login page
+            header('Location: ' . BASE_URL . '/login');// if the session role is not donor send the user to login
             exit;
         }
         $this->donorId = (int) $_SESSION['user_id']; // takes user_id and stores it in donorId to be used in other methods
@@ -54,16 +54,9 @@ class DonorController extends Controller {
         $_SESSION['flash'] = ['type' => '', 'msg' => "Booked! Your reservation number is $no."];
         $this->redirect('/donor');
     }
- 
- // Helpers
-    private function flash(string $type, string $msg): void { //helper can only be used in donorcontroller
-    //takes a message type ($type) and message text ($msg), and returns nothing (: void)
-        $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];//saves the message type and text in $_SESSION['flash'] so it survives the redirect and can be shown on the next page
-        $this->redirect('/donor/book');//uses the hepler redirect to display the message that is restored
-    }
- 
-    private function redirect(string $path): void {
-        header('Location: ' . BASE_URL . $path);
-        exit;
+// Shows an error and sends the donor back to the booking page
+    private function fail(string $msg): void {
+        $this->flash($msg, 'error');
+        $this->redirect('/donor/book');
     }
 }
