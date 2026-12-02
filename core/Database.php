@@ -1,8 +1,9 @@
-<?php  //this is just the file I didn't connect it to the database yet. just saving the file
+<?php
+
 class Database
 {
     private static $instance = null;
-    private $conn;
+    private $pdo;
 
     private $host = "localhost";
     private $username = "root";
@@ -11,36 +12,35 @@ class Database
     private $dbname = "blood_donation";
 
 
-    // Private constructor → prevent direct creation
+    // Private constructor → Singleton
     private function __construct()
     {
-        $this->conn = new mysqli(
-            $this->host,
-            $this->username,
-            $this->password,
-            $this->dbname
-        );
+        try {
+            $this->pdo = new PDO(
+                "mysql:host={$this->host};dbname={$this->dbname};charset=utf8",
+                $this->username,
+                $this->password
+            );
 
-        if ($this->conn->connect_error) {
-            die("Database Connection Failed: " . $this->conn->connect_error);
+            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        } catch (PDOException $e) {
+            die("Database Connection Failed: " . $e->getMessage());
         }
-
-        // Important for Arabic or UTF8 text
-        $this->conn->set_charset("utf8mb4");
     }
 
-    // Singleton static method → returns same instance always
+    // Public static getter → always returns same instance
     public static function getInstance()
     {
-        if (self::$instance === null) {
+        if (self::$instance == null) {
             self::$instance = new Database();
         }
         return self::$instance;
     }
 
-    // Getter for mysqli connection
+    // Getter for PDO
     public function getConnection()
     {
-        return $this->conn;
+        return $this->pdo;
     }
 }
