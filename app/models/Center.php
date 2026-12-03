@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../core/Database.php';
 
 // A center's id is its users.id (blood_bank_centers.user_id).
-class BloodCenter
+class Center
 {
     private PDO $db;
 
