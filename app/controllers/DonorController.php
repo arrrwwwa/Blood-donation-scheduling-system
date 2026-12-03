@@ -26,6 +26,18 @@ class DonorController extends Controller {
             'types'   => $this->model('DonationType')->getAll(), //All donation types fetched from the DonationType model.
         ]);
     }
+     // Cancels one of my own reservations (only while it is still booked)
+    public function cancel() {
+        $this->requirePost('/donor');
+
+        $id = (int) ($_POST['id'] ?? 0);
+        if ($id && $this->model('Reservation')->cancel($id, $this->donorId)) {
+            $this->flash('Reservation cancelled.');
+        } else {
+            $this->flash('This reservation cannot be cancelled.', 'error');
+        }
+        $this->redirect('/donor');
+    }
     public function store() {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('/donor/book'); //if the user didn't submit a from the function will return him to the form page
         $centerId = (int) ($_POST['center_id'] ?? 0); // read and convert centerid to int and if it missing it will be stored as 0
