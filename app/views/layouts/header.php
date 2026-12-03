@@ -9,6 +9,7 @@ $title = $title ?? 'Blood Donation';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars($title) ?> | LifeDrop</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩸</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <?php
 $cssPath = (defined('BASE_URL') && BASE_URL !== '')
