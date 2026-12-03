@@ -19,7 +19,7 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 
 <h2>Your reservation</h2>
-<form class="form" method="post" action="<?= BASE_URL ?>/reservations">
+<form class="form" method="post" action="<?= BASE_URL ?>/donor/store">
   <label>Blood bank
     <select name="center_id" required>
       <?php foreach ($centers as $c): ?>
