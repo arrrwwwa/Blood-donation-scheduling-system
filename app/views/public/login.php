@@ -2,9 +2,9 @@
 <h1>Sign in</h1>
 <p class="hand">Welcome back</p>
 <!-- Donors and admins sign in with email; centers with the username the admin gave them. -->
-<form class="form" method="post" action="<?= BASE_URL ?>/login">
+<form class="form" method="post" action="<?= BASE_URL ?>/login/submit">
   <label>Email or username
-    <input name="identifier" required autocomplete="username">
+    <input name="login" required autocomplete="username">
   </label>
   <label>Password
     <input type="password" name="password" required autocomplete="current-password">
