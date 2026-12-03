@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../core/Database.php';
+
 class Reservation
 {
     private PDO $db;
