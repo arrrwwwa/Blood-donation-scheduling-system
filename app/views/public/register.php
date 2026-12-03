@@ -6,7 +6,7 @@ require __DIR__ . '/../layouts/header.php';
 ?>
 <h1>Become a donor</h1>
 <p class="hand">It takes one minute</p>
-<form class="form" method="post" action="<?= BASE_URL ?>/register">
+<form class="form" method="post" action="<?= BASE_URL ?>/register/store">
   <label>Full name <input name="name" required></label>
   <label>City
     <select name="city_id" required>
