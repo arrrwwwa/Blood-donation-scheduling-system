@@ -7,6 +7,37 @@ class Reservation
     {
         $this->db = Database::getInstance()->getConnection();
     }
+    
+    private const DETAILS = "SELECT r.id, r.reservation_no, r.donor_id, r.center_id, r.type_id,
+                    r.scheduled_date, r.status,
+                    u.name AS donor_name, u.email AS donor_email,
+                    d.phone AS donor_phone, d.national_id AS donor_national_id,
+                    t.name AS type, t.required_sessions
+                FROM reservations r
+                INNER JOIN donors d ON d.user_id = r.donor_id
+                INNER JOIN users u ON u.id = d.user_id
+                INNER JOIN donation_types t ON t.id = r.type_id";
+
+    /** One reservation with donor and type details, or null. */
+    public function findByNumber(string $no): ?array
+    {
+        $stmt = $this->db->prepare(self::DETAILS . " WHERE r.reservation_no = :no LIMIT 1");
+        $stmt->execute([':no' => $no]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /** Today's non-cancelled reservations at one center. */
+    public function todayForCenter(int $centerId): array
+    {
+        $stmt = $this->db->prepare(
+            self::DETAILS . " WHERE r.center_id = :center
+                              AND r.scheduled_date = CURDATE()
+                              AND r.status <> 'cancelled'
+                              ORDER BY r.id"
+        );
+        $stmt->execute([':center' => $centerId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     /** Return a donor's reservations with the center and donation type names */
     public function forDonor(int $donorId): array
@@ -92,19 +123,34 @@ class Reservation
     /** A center can complete only a reservation belonging to that center. */
     public function complete(int $id, int $centerId): bool
     {
-        $sql = "UPDATE reservations
-                SET status = 'completed'
-                WHERE id = :id
-                AND center_id = :center
-                AND status = 'booked'";
+         $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE reservations
+                 SET status = 'completed'
+                 WHERE id = :id
+                 AND center_id = :center
+                 AND status = 'booked'"
+            );
+            $stmt->execute([':id' => $id, ':center' => $centerId]);
+            $done = $stmt->rowCount() > 0;
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':id' => $id,
-            ':center' => $centerId,
-        ]);
+            if ($done) {
+                $stmt = $this->db->prepare(
+                    "UPDATE donors d
+                     INNER JOIN reservations r ON r.donor_id = d.user_id
+                     SET d.sessions_done = d.sessions_done + 1
+                     WHERE r.id = :id"
+                );
+                $stmt->execute([':id' => $id]);
+            }
 
-        return $stmt->rowCount() > 0;
+            $this->db->commit();
+            return $done;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /** Count completed sessions for a donor and donation type. */
