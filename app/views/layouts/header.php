@@ -35,6 +35,7 @@ $cssPath = (defined('BASE_URL') && BASE_URL !== '')
       <a href="<?= BASE_URL ?>/admin/donors">Donors</a>
     <?php elseif ($role === 'center'): ?>
       <a href="<?= BASE_URL ?>/center/today">Today's donors</a>
+      <a href="<?= BASE_URL ?>/center/find">Find reservation</a>
     <?php endif; ?>
   </div>
   <?php if ($role): ?>

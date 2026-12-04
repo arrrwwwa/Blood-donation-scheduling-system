@@ -39,7 +39,8 @@ require __DIR__ . '/../layouts/header.php';
 <?php else: ?>
   <div class="grid">
   <?php foreach ($certificates as $c): ?>
-    <div class="box"><h3><?= htmlspecialchars($c['type']) ?></h3>
+   <div class="box"><h3>Donation certificate</h3>
+  <p class="muted"><?= htmlspecialchars($c['center']) ?> &middot; <?= htmlspecialchars($c['issued_at']) ?></p>
       <a class="btn small" href="<?= BASE_URL ?>/<?= htmlspecialchars($c['file_path']) ?>" download>Download certificate</a></div>
   <?php endforeach; ?>
   </div>
