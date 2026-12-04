@@ -22,10 +22,10 @@ require __DIR__ . '/../layouts/header.php';
     <td><span class="status <?= $r['status'] ?>"><?= ucfirst($r['status']) ?></span></td>
     <td>
       <?php if ($r['status'] === 'booked'): ?>
-      <form method="post" action="<?= BASE_URL ?>/reservations/cancel" onsubmit="return confirm('Cancel this reservation?')">
-        <input type="hidden" name="id" value="<?= $r['id'] ?>">
-        <button class="btn small danger">Cancel</button>
-      </form>
+      <form method="post" action="<?= BASE_URL ?>/donor/cancel" onsubmit="return confirm('Cancel this reservation?')">
+    <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+    <button class="btn small danger">Cancel</button>
+    </form>  <!-- Cancel button only shows for booked reservations -->
       <?php endif; ?>
     </td>
   </tr>

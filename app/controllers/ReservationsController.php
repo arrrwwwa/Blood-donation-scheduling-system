@@ -4,4 +4,8 @@
 class ReservationsController extends Controller {
     public function index() { $this->redirect('/donor'); }
     public function new()   { $this->redirect('/donor/book'); }
+    public function cancel() {
+        require_once '../app/controllers/DonorController.php';
+        (new DonorController())->cancel(); //I added the function here
+    }
 }
