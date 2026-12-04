@@ -10,7 +10,7 @@ require __DIR__ . '/../layouts/header.php';
 <p class="hand">Add, search, edit and remove</p>
 
 <h2><?= $edit ? 'Edit center' : 'Add a center' ?></h2>
-<form class="form" method="post" action="<?= BASE_URL ?>/admin/centers/<?= $edit ? 'update' : 'store' ?>">
+<form class="form" method="post" action="<?= BASE_URL ?>/admin/saveCenter">
   <?php if ($edit): ?><input type="hidden" name="id" value="<?= $edit['id'] ?>"><?php endif; ?>
   <label>Name <input name="name" value="<?= htmlspecialchars($edit['name'] ?? '') ?>" required></label>
   <label>City
@@ -61,7 +61,7 @@ require __DIR__ . '/../layouts/header.php';
     <td><?= ucfirst($c['type']) ?></td>
     <td style="display:flex;gap:6px">
       <a class="btn small" href="<?= BASE_URL ?>/admin/centers?edit=<?= $c['id'] ?>">Edit</a>
-      <form method="post" action="<?= BASE_URL ?>/admin/centers/delete" onsubmit="return confirm('Delete this center?')">
+      <form method="post" action="<?= BASE_URL ?>/admin/deleteCenter" onsubmit="return confirm('Delete this center?')">
         <input type="hidden" name="id" value="<?= $c['id'] ?>"><button class="btn small danger">Delete</button>
       </form>
     </td>
@@ -71,9 +71,3 @@ require __DIR__ . '/../layouts/header.php';
 <?php endif; ?>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>
 <?php
-// app/controllers/Centers.php
-class CenterController extends Controller {
-    public function index() {
-        $this->view('public/centers');
-    }
-}

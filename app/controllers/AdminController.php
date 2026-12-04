@@ -143,7 +143,7 @@ class AdminController extends Controller {
             'centers' => $model->search($cityId),
             'cities'  => $cityModel->getAll(),
             'edit'    => $edit,
-            'cityId'  => $cityId
+            'selectedCity' => $cityId
         ]);
     }
 
@@ -204,7 +204,7 @@ class AdminController extends Controller {
         if ($error != '') {
             $this->flash($error, 'error');
             if ($id > 0) {
-                $this->redirect($back . '&edit=' . $id);
+                $this->redirect($back . '?edit=' . $id);
             } else {
                 $this->redirect($back);
             }
@@ -215,6 +215,7 @@ class AdminController extends Controller {
             $model->update($id, $data);
             $this->flash('Center updated.');
         } else {
+            $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
             $model->createWithAccount($data);
             $this->flash('Center and its login account created.');
         }
