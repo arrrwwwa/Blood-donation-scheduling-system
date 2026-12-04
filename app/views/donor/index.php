@@ -9,7 +9,7 @@ require __DIR__ . '/../layouts/header.php';
 <p class="hand">Keep your reservation number handy</p>
 
 <?php if (!$reservations): ?>
-  <div class="empty">You have no reservations yet. <a href="<?= BASE_URL ?>/reservations/new">Book your first donation</a>.</div>
+  <div class="empty">You have no reservations yet. <a href="<?= BASE_URL ?>/donor/new">Book your first donation</a>.</div>
 <?php else: ?>
 <div class="table-wrap"><table>
   <tr><th>Reservation no.</th><th>Blood bank</th><th>Type</th><th>Date</th><th>Status</th><th></th></tr>
