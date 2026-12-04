@@ -2,7 +2,6 @@
 
 require_once __DIR__ . '/../models/Reservation.php';
 require_once __DIR__ . '/../models/Certificate.php';
-require_once __DIR__ . '/../helpers/Csrf.php';
 
 class CenterController
 {
