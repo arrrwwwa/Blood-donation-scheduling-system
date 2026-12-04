@@ -7,7 +7,7 @@ require __DIR__ . '/../layouts/header.php';
 <h1>Cities</h1>
 <p class="hand">Cities appear in every city dropdown</p>
 
-<form class="bar" method="post" action="<?= BASE_URL ?>/admin/cities/store">
+<form class="bar" method="post" action="<?= BASE_URL ?>/admin/saveCity">
   <label>City name <input name="name" required></label>
   <button class="btn" type="submit">Add city</button>
 </form>
@@ -21,7 +21,7 @@ require __DIR__ . '/../layouts/header.php';
   <tr>
     <td><?= htmlspecialchars($c['name']) ?></td>
     <td>
-      <form method="post" action="<?= BASE_URL ?>/admin/cities/delete" onsubmit="return confirm('Delete this city?')">
+      <form method="post" action="<?= BASE_URL ?>/admin/deleteCity" onsubmit="return confirm('Delete this city?')">
         <input type="hidden" name="id" value="<?= $c['id'] ?>"><button class="btn small danger">Delete</button>
       </form>
     </td>
@@ -31,9 +31,3 @@ require __DIR__ . '/../layouts/header.php';
 <?php endif; ?>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>
 <?php
-// app/controllers/Centers.php
-class CitiesController extends Controller {
-    public function index() {
-        $this->view('public/cities');
-    }
-}

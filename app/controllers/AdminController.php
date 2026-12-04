@@ -9,7 +9,7 @@ class AdminController extends Controller {
 
     //  Cities
     public function cities() {
-        $model = new City();
+        $model = $this->model('City');
 
         $edit = null;
         if (isset($_GET['edit'])) {
@@ -22,7 +22,7 @@ class AdminController extends Controller {
     }
 
     public function saveCity() {
-        $back = 'index.php?c=admin&a=cities';
+        $back = '/admin/cities';
         $this->requirePost($back);
 
         $id = 0;
@@ -30,7 +30,7 @@ class AdminController extends Controller {
             $id = (int)$_POST['id'];
         }
         $name = trim($_POST['name']);
-        $model = new City();
+        $model = $this->model('City');
 
       //checking Errors
         if ($name == '') {
@@ -48,11 +48,11 @@ class AdminController extends Controller {
     }
 
     public function deleteCity() {
-        $back = 'index.php?c=admin&a=cities';
+        $back = '/admin/cities';
         $this->requirePost($back);
 
         $id = (int)$_POST['id'];
-        $model = new City();
+        $model = $this->model('City');
 
         try {
             $model->delete($id);
@@ -65,19 +65,19 @@ class AdminController extends Controller {
 
     //  Donation types 
     public function types() {
-        $model = new DonationType();
+        $model = $this->model('DonationType');
         $edit = null;
         if (isset($_GET['edit'])) {
             $edit = $model->find((int)$_GET['edit']);
         }
-        $this->view('admin/types', [
+        $this->view('admin/donation_types', [
             'types' => $model->getAll(),
             'edit'  => $edit
         ]);
     }
 
     public function saveType() {
-        $back = 'index.php?c=admin&a=types';
+        $back = '/admin/types';
         $this->requirePost($back);
 
         $id = 0;
@@ -87,29 +87,32 @@ class AdminController extends Controller {
         $name        = trim($_POST['name']);
         $gap         = (int)$_POST['min_gap_days'];
         $precautions = trim($_POST['medical_precautions']);
-        $model = new DonationType();
+        $required = (int)($_POST['required_sessions'] ?? 1);
+        $model = $this->model('DonationType');
 
       //checking ERRORS
         if ($name == '' || $precautions == '') {
             $this->flash('Name and medical precautions are required.', 'error');
         } elseif ($gap < 1) {
             $this->flash('Minimum gap must be at least 1 day.', 'error');
+            } elseif ($required < 1) {
+            $this->flash('Required sessions must be at least 1.', 'error');
         } elseif ($id > 0) {
-            $model->update($id, $name, $gap, $precautions);
+            $model->update($id, $name, $gap, $precautions, $required);
             $this->flash('Donation type updated.');
         } else {
-            $model->add($name, $gap, $precautions);
+           $model->add($name, $gap, $precautions, $required);
             $this->flash('Donation type added.');
         }
         $this->redirect($back);
     }
 
     public function deleteType() {
-        $back = 'index.php?c=admin&a=types';
+        $back = '/admin/types';
         $this->requirePost($back);
 
         $id = (int)$_POST['id'];
-        $model = new DonationType();
+        $model = $this->model('DonationType');
 
         try {
             $model->delete($id);
@@ -128,8 +131,8 @@ class AdminController extends Controller {
             $cityId = (int)$_GET['city_id'];
         }
 
-        $model = new BloodCenter();
-        $cityModel = new City();
+        $model = $this->model('Center');
+        $cityModel = $this->model('City');
 
         $edit = null;
         if (isset($_GET['edit'])) {
@@ -145,7 +148,7 @@ class AdminController extends Controller {
     }
 
     public function saveCenter() {
-        $back = 'index.php?c=admin&a=centers';
+        $back = '/admin/centers';
         $this->requirePost($back);
 
         $id = 0;
@@ -170,8 +173,8 @@ class AdminController extends Controller {
             $data['password'] = $_POST['password'];
         }
 
-        $userModel = new User();
-        $cityModel = new City();
+        $userModel = $this->model('User');
+        $cityModel = $this->model('City');
         $error = '';
 
         // Checking the ERRORS!!!!
@@ -197,7 +200,6 @@ class AdminController extends Controller {
                 $error = 'This username is already taken.';
             }
         }
-
         // NO ERROR
         if ($error != '') {
             $this->flash($error, 'error');
@@ -208,8 +210,7 @@ class AdminController extends Controller {
             }
             return;
         }
-
-        $model = new BloodCenter();
+        $model = $this->model('Center');
         if ($id > 0) {
             $model->update($id, $data);
             $this->flash('Center updated.');
@@ -221,10 +222,10 @@ class AdminController extends Controller {
     }
 
     public function deleteCenter() {
-        $back = 'index.php?c=admin&a=centers';
+        $back = '/admin/centers';
         $this->requirePost($back);
         $id = (int)$_POST['id'];
-        $model = new BloodCenter();
+        $model = $this->model('Center');
         try {
             $model->delete($id);
             $this->flash('Center deleted.');
@@ -234,9 +235,9 @@ class AdminController extends Controller {
         $this->redirect($back);
     }
 
-    // Donors
+        // Show all registered donors
     public function donors() {
-        $userModel = new User();
+        $userModel = $this->model('User');
         $donors = $userModel->getDonors();
         $this->view('admin/donors', ['donors' => $donors]);
     }

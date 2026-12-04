@@ -31,7 +31,7 @@ $cssPath = (defined('BASE_URL') && BASE_URL !== '')
     <?php elseif ($role === 'admin'): ?>
       <a href="<?= BASE_URL ?>/admin/cities">Cities</a>
       <a href="<?= BASE_URL ?>/admin/centers">Centers</a>
-      <a href="<?= BASE_URL ?>/admin/donation-types">Donation types</a>
+      <a href="<?= BASE_URL ?>/admin/types">Donation types</a>
       <a href="<?= BASE_URL ?>/admin/donors">Donors</a>
     <?php elseif ($role === 'center'): ?>
       <a href="<?= BASE_URL ?>/center/today">Today's donors</a>
