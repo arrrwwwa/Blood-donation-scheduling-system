@@ -9,8 +9,6 @@
       <?php if (empty($_SESSION['role'])): ?>
         <a class="btn" href="<?= BASE_URL ?>/register">Become a donor</a>
         <a class="btn ghost" href="<?= BASE_URL ?>/login">Sign in</a>
-      <?php else: ?>
-    
       <?php endif; ?>
     </p> </div>
     <svg class="hero-art" viewBox="0 0 520 420" role="img" aria-label="An arm giving blood, with the tube forming a heart">
