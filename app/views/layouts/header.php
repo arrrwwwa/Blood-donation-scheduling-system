@@ -26,7 +26,7 @@ $cssPath = (defined('BASE_URL') && BASE_URL !== '')
     <a href="<?= BASE_URL ?>/">Home</a>
     <a href="<?= BASE_URL ?>/centers">Blood banks</a>
     <?php if ($role === 'donor'): ?>
-      <a href="<?= BASE_URL ?>/donor/new">Book a donation</a>
+     <a href="<?= BASE_URL ?>/donor/book">Book a donation</a>
       <a href="<?= BASE_URL ?>/donor">My reservations</a>
     <?php elseif ($role === 'admin'): ?>
       <a href="<?= BASE_URL ?>/admin/cities">Cities</a>
